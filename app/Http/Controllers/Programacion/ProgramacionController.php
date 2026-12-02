@@ -485,7 +485,7 @@ class ProgramacionController extends Controller
         $custodio = Custodio::where('siaf_status', 1)->get();
         $programacion = Programacion::where('id', $id_programacion)->first();
         $acompanantes_pro = AcompanantesProgramacion::where('programacion_id', $id_programacion)->get();
-        $estatus_programacion_data = EstatusProgramacion::where('estatus_activo', 1)->where('estatus_pgr', 1)->get();
+        $estatus_programacion_data = EstatusProgramacion::where('estatus_activo', 1)->get();
         //tipo de documentos en formato json
         $cadenaTipoDocumento = "";
         foreach($custodio as $documento){

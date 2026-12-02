@@ -1,0 +1,209 @@
+
+/* ==========================================================
+   SISTRACK - CONTROL DE SERVICIOS
+   Pestañas y columnas dinámicas
+   Exclusivo de esta vista
+   ========================================================== */
+
+.monitoreo-page.control-servicios-page .control-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #0b131c;
+    border-top: 1px solid #263547;
+    border-bottom: 1px solid #263547;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #34485d transparent;
+}
+
+.monitoreo-page.control-servicios-page .control-tabs__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 37px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #91a3b9;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+}
+
+.monitoreo-page.control-servicios-page .control-tabs__btn:hover {
+    color: #fff;
+    background: #172536;
+}
+
+.monitoreo-page.control-servicios-page .control-tabs__btn.is-active {
+    color: #111820;
+    background: #eba72f;
+    border-color: #eba72f;
+    font-weight: 700;
+}
+
+.monitoreo-page.control-servicios-page .control-tabs__btn:focus-visible {
+    outline: 2px solid #f3bd4f;
+    outline-offset: 2px;
+}
+
+/* Ocultar las columnas que no pertenecen a la pestaña */
+.monitoreo-page.control-servicios-page
+.monitoreo-table .control-col-hidden {
+    display: none !important;
+}
+
+/* Los cuatro campos permanentes conservan el CSS original */
+/*.monitoreo-page.control-servicios-page
+.monitoreo-table tr > :nth-child(-n+4) {
+    display: table-cell;
+}
+*/
+/* Valores nuevos */
+.monitoreo-page.control-servicios-page .control-tabs__value {
+    display: block;
+    min-width: 0;
+    max-width: 320px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    line-height: 1.5;
+    color: #dce6f2;
+}
+
+/* Espacio para los nuevos encabezados */
+.monitoreo-page.control-servicios-page
+.monitoreo-table th[data-control-group] {
+    min-width: 135px;
+    white-space: normal;
+    line-height: 1.35;
+}
+
+/* Celdas administrativas */
+.monitoreo-page.control-servicios-page
+.monitoreo-table td[data-control-group] {
+    min-width: 135px;
+    vertical-align: middle;
+}
+
+/* No forzar una anchura enorme por los campos ocultos */
+.monitoreo-page.control-servicios-page
+.monitoreo-table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+
+/* Mantener las medidas originales de las cuatro columnas */
+.monitoreo-page.control-servicios-page .monitoreo-table {
+    --col-1: 145px;
+    --col-2: 110px;
+    --col-3: 120px;
+    --col-4: 80px;
+
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+    border-spacing: 0;
+}
+
+/* Evitar que el navegador estire las columnas fijas */
+.monitoreo-page.control-servicios-page
+.monitoreo-table tr > :nth-child(-n+4) {
+    box-sizing: border-box;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+/* Encabezados fijos: mismo fondo y sin separaciones oscuras */
+.monitoreo-page.control-servicios-page
+.monitoreo-table thead th:nth-child(-n+4) {
+    background: #eba72f !important;
+    background-clip: padding-box;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Separador sutil únicamente después de Acciones */
+.monitoreo-page.control-servicios-page
+.monitoreo-table thead th:nth-child(4) {
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .12) !important;
+}
+
+/* Las celdas del cuerpo conservan su separación */
+.monitoreo-page.control-servicios-page
+.monitoreo-table tbody td:nth-child(4) {
+    box-shadow: inset -1px 0 0 #3a4d65;
+}
+
+/* Todos los encabezados de las pestañas tienen la misma altura */
+.monitoreo-page.control-servicios-page
+.monitoreo-table thead th {
+    height: 56px;
+    vertical-align: middle;
+    border-radius: 0 !important;
+}
+
+/* No mostrar columnas ocultas */
+.monitoreo-page.control-servicios-page
+.monitoreo-table tr > .control-col-hidden {
+    display: none !important;
+}
+
+/* ==========================================================
+   CAMPOS PENDIENTES DE LLENAR
+   ========================================================== */
+
+.monitoreo-page.control-servicios-page
+.control-tabs__pending {
+    display: inline-block;
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* ==========================================================
+   MÓVIL
+   ========================================================== */
+
+
+/* Impresión */
+@media print {
+    .monitoreo-page.control-servicios-page .control-tabs {
+        display: none !important;
+    }
+
+    .monitoreo-page.control-servicios-page
+    .monitoreo-table .control-col-hidden {
+        display: none !important;
+    }
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 767px) {
+    .monitoreo-page.control-servicios-page .control-tabs {
+        padding: 8px;
+        gap: 5px;
+    }
+
+    .monitoreo-page.control-servicios-page .control-tabs__btn {
+        min-height: 34px;
+        padding: 8px 11px;
+        font-size: 10px;
+    }
+
+    .monitoreo-page.control-servicios-page
+    .monitoreo-table tbody td:nth-child(-n+4) {
+        position: static !important;
+        box-shadow: none !important;
+    }
+}

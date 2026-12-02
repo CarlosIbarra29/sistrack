@@ -1,21 +1,25 @@
 @extends('layouts.app')
 
 @section('title')
-    Servicios Finalizados
+    Control de Servicios
 @endsection
 
 @push('styles')
-    <link href="{{ asset('css/estilos_principal.css?v=1.2.4') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('css/estilos_principal.css?v=1.2.4') }}"
+          rel="stylesheet" type="text/css" />
+
+    <link href="{{ asset('css/control-servicios-tabs.css?v=1.0.1') }}"
+          rel="stylesheet" type="text/css" />
 @endpush
 
 @push('scripts')
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <script src="{{ asset('js/monitoreo/CatalogoMonitoreoFinalizado.js?v=1.1.2') }}"></script>
+    <script src="{{ asset('js/monitoreo/CatalogoControlServicios.js?v=1.1.2') }}"></script>
 @endpush
 
 
 @section('content')
-<div class="monitoreo-page">
+<div class="monitoreo-page control-servicios-page">
 
     <div class="monitoreo-page-header">
 
@@ -139,9 +143,120 @@
 
 		</section>
 
+        <!-- PESTAÑAS DE CONTROL DE SERVICIOS -->
+        <nav class="control-tabs"
+             id="control_servicios_tabs"
+             aria-label="Secciones de control de servicios">
+
+            <button type="button" class="control-tabs__btn is-active"
+                    data-control-tab="servicio" aria-pressed="true">
+                Servicio
+            </button>
+
+            <button type="button" class="control-tabs__btn"
+                    data-control-tab="generales" aria-pressed="false">
+                Datos generales
+            </button>
+
+            <button type="button" class="control-tabs__btn"
+                    data-control-tab="custodio1" aria-pressed="false">
+                Custodio 1
+            </button>
+
+            <button type="button" class="control-tabs__btn"
+                    data-control-tab="custodio2" aria-pressed="false">
+                Custodio 2
+            </button>
+
+            <button type="button" class="control-tabs__btn"
+                    data-control-tab="costosis" aria-pressed="false">
+                Costo SIS
+            </button>
+
+            <button type="button" class="control-tabs__btn"
+                    data-control-tab="costocliente" aria-pressed="false">
+                Costo Cliente
+            </button>
+
+        </nav>
 
         <!-- Table -->
         <div class="monitoreo-table-wrapper">
+
+            @php
+                    $controlColumnas = [
+                        'generales' => [
+                            'estado_admon' => 'Estado Admon',
+                            'ser_compartido' => 'Ser Compartido',
+                            'factura_cliente' => '# Factura Cliente',
+                            'fecha_envio' => 'Fecha de envío / Subida Portal',
+                            'oc_cr' => 'OC / CR',
+                            'fecha_vencimiento' => 'Fecha de vencimiento',
+                            'fecha_pago' => 'Fecha pago',
+                            'sts' => 'STS.',
+                            'observaciones' => 'Observaciones',
+                        ],
+                        'custodio1' => [
+                            'fac_cu' => '# Fac CU',
+                            'fecha_pago_custodio' => 'Fecha pago',
+                            'validado' => 'Validado',
+                        ],
+                        'custodio2' => [
+                            'hrs_estadia_cu' => 'Hrs. estadía CU II',
+                            'cosot_hrs_estadia_cu' => 'Costo hrs. estadía CU II',
+                            'km_bit' => 'KM BIT',
+                            'costo_custodio_dos' => 'Costo ser custodio II',
+                            'total_costo' => 'Total costo CU II',
+                            'fac_cu_dos' => '# Fac CU',
+                            'fecha_pago_cu_dos' => 'Fecha pago',
+                            'validado_cu_dos' => 'Validado',
+                        ],
+                        'costosis' => [
+                            'costo' => 'Costo',
+                            'total_casetas' => 'Total casetas',
+                            'hrs_estadias_bitacora' => 'Hrs. estadía bitácora',
+                            'hrs_estadia' => 'Hrs. estadía',
+                            'km_exced' => 'KM exced.',
+                            'apoyo' => 'Apoyo',
+                            'hrs_e_estadia' => 'Hrs. E estadía',
+                            'km_exced_dos' => 'KM exced. II',
+                            'subtotal_cu' => 'Subtotal CU',
+                            'iva' => 'IVA',
+                            'regimen' => 'Régimen',
+                            'total_factura_custodio' => 'Total factura custodio',
+                            'comprobacion' => 'Comprobación',
+                        ],
+                        'costocliente' => [
+                            'costo_servicio_cliente' => 'Costo servicio cliente',
+                            'hrs_estadia_cliente' => 'Hrs. estadía cliente',
+                            'total_estadia_cliente' => 'Total estadía cliente',
+                            'validacion_estadia' => 'Validación estadía',
+                            'km_exced_cliente' => 'KM excedente cliente',
+                            'km_exced_cliente_precio' => 'KM excedente cliente $',
+                            'km_exced_cliente_cobro' => 'KM exc. cobro a cliente',
+                            'subtotal_cliente' => 'Subtotal',
+                            'iva_cliente' => 'IVA',
+                            'total_cliente' => 'Total',
+                        ],
+                    ];
+
+                    $controlFechas = [
+                        'fecha_envio',
+                        'fecha_vencimiento',
+                        'fecha_pago',
+                        'fecha_pago_custodio',
+                        'fecha_pago_cu_dos',
+                    ];
+
+                    $controlEstados = [
+                        1 => 'Sin estatus',
+                        2 => 'Facturar',
+                        3 => 'Sin costo',
+                        4 => 'Sin cobro a cliente',
+                        5 => 'Faltan datos',
+                        6 => 'Sin costo / Faltan datos',
+                    ];
+                @endphp
 
             <table class="monitoreo-table"
                    id="kdatatable_usuarios2">
@@ -196,14 +311,25 @@
                             Causa
                         </th>
 
+                        @foreach($controlColumnas as $grupo => $columnas)
+                            @foreach($columnas as $campo => $titulo)
+                                <th data-control-group="{{ $grupo }}">
+                                    {{ $titulo }}
+                                </th>
+                            @endforeach
+                        @endforeach
+
                     </tr>
 
                 </thead>
 
+                
 
                 <tbody>
 
                     @foreach($monitoreo as $unid)
+
+                    @php $control = $controlPorServicio->get($unid->id); @endphp
 
                         <tr data-monitoreo-row
                             data-status-id="{{ $unid->programacion_estatus_id }}"
@@ -558,6 +684,41 @@
                                 @endif
 
                             </td>
+
+                            @foreach($controlColumnas as $grupo => $columnas)
+                                @foreach($columnas as $campo => $titulo)
+                                    @php
+                                        $valor = $control ? $control->{$campo} : null;
+
+                                        if ($campo === 'estado_admon' && $valor !== null && $valor !== '') {
+                                            $valor = $controlEstados[(int) $valor] ?? $valor;
+                                        }
+
+                                        if (
+                                            in_array($campo, $controlFechas, true) &&
+                                            !empty($valor) &&
+                                            $valor !== '0000-00-00'
+                                        ) {
+                                            $valor = date('d/m/Y', strtotime($valor));
+                                        }
+                                    @endphp
+
+                                    <td data-control-group="{{ $grupo }}"
+                                        title="{{ $valor !== null ? $valor : '' }}">
+
+                                        @if($valor !== null && trim((string) $valor) !== '')
+                                            <span class="control-tabs__value">
+                                                {{ $valor }}
+                                            </span>
+                                        @else
+                                            <span class="control-tabs__pending">
+                                                Por llenar
+                                            </span>
+                                        @endif
+
+                                    </td>
+                                @endforeach
+                            @endforeach
 
                         </tr>
 

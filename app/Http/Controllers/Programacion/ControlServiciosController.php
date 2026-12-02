@@ -83,7 +83,10 @@ class ControlServiciosController extends Controller
             ->orderBy('programacion.id', 'desc')
             ->get();
 
-        return view('monitoreo.controlservicios.lista-controlservicios', compact('data','monitoreo','estatus_programacion','estatus_itinerario') );
+            // Se consultan en bloque para evitar una consulta por cada fila.
+            $controlPorServicio = ControlServicios::whereIn('programacion_id',$monitoreo->pluck('id'))->get()->keyBy('programacion_id');
+
+        return view('monitoreo.controlservicios.lista-controlservicios', compact('data','monitoreo','estatus_programacion','estatus_itinerario','controlPorServicio') );
     }
 
     public function editarcontrolservicios($id_servicio)

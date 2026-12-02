@@ -28,11 +28,11 @@
         </div>
 
         <div class="programacion-header-actions">
-            <!-- <a href="{{ route('programacion.nuevaprogramacion') }}"
-               class="btn btn-gold programacion-header-btn">
-                <i class="la la-plus"></i>
-                <span>NUEVO SERVICIO</span>
-            </a> -->
+            <a href="{{ route('monitoreo.listamonitoreofinalizado') }}"
+               class="monitoreo-btn monitoreo-btn--secondary">
+                <i class="la la-check-circle"></i>
+                <span>SERVICIOS FINALIZADOS</span>
+            </a>
 
             <a href="{{ route('programacion.programacioninactivas') }}"
                class="btn btn-outline-custom programacion-header-btn">
