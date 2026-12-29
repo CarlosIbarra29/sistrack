@@ -203,6 +203,11 @@ var Modulo = function() {
 
     //agrega el elemento archivo y lista desplegable
     var addArchivo = function () {
+
+        if ($("#custodio_id").val() === "271") {
+            return;
+        }
+        
         contadorDocumentos++;
         var html = '';
         html += ([    "",
@@ -395,6 +400,7 @@ var Modulo = function() {
                 $acompanantesSi.prop("disabled", true);
 
                 $("#div_custodios").hide();
+                $("#tbodyDocumentos .hrefEliminar").trigger("click");
                 $("#tbodyDocumentos").empty();
 
                 $("#contenedor_custodio_emergente").hide();
@@ -419,7 +425,8 @@ var Modulo = function() {
                         .trigger("change");
 
                 if (acompanantesAnterior === "0" &&
-                    custodioAnterior !== "153") {
+                    custodioAnterior !== "153" &&
+                    custodioAnterior !== "271") {
 
                     $acompanantesSi.prop("checked", true);
                     $("#div_custodios").show();
@@ -476,6 +483,7 @@ var Modulo = function() {
 
         var ID_SIN_CUSTODIO = "153";
         var ID_CUSTODIO_EMERGENTE = "154";
+        var ID_CUSTODIA_VIRTUAL = "271";
 
         var $custodio = $("#custodio_id");
         var $radioSi = $("#op_c_uno");
@@ -489,10 +497,25 @@ var Modulo = function() {
 
             var custodioId = $custodio.val();
 
+            var esVirtual = custodioId === ID_CUSTODIA_VIRTUAL;
+
+            var $armadoSi = $('#submit_programacion input[name="armado_servicio"][value="1"]');
+            var $armadoNo = $('#submit_programacion input[name="armado_servicio"][value="2"]');
+
+            $armadoSi.prop("disabled", esVirtual);
+
+            if (esVirtual) {
+
+                $armadoNo.prop("checked", true).trigger("change");
+
+                if (validador) {
+                    validador.revalidateField("armado_servicio");
+                }
+            }
             // ============================================
             // SIN CUSTODIO
             // ============================================
-            if (custodioId === ID_SIN_CUSTODIO) {
+            if (custodioId === ID_SIN_CUSTODIO || esVirtual) {
 
                 $radioNo.prop("checked", true);
                 $radioSi.prop("disabled", true);
@@ -501,6 +524,7 @@ var Modulo = function() {
                     .stop(true, true)
                     .slideUp(180);
 
+                $("#tbodyDocumentos .hrefEliminar").trigger("click");
                 $("#tbodyDocumentos").empty();
 
                 // Ocultar y limpiar custodio emergente
@@ -580,12 +604,12 @@ $("#op_c_dos").click(function () {
 
 $("#op_c_uno").click(function () {
 
-    if ($("#custodio_id").val() === "153") {
+    if (["153", "271"].includes($("#custodio_id").val())) {
 
         $("#op_c_dos").prop("checked", true);
         $("#div_custodios").hide();
 
-        toastr.warning("No puedes agregar acompañantes mientras la programación esté sin custodio.");
+        toastr.warning("El custodio seleccionado no permite acompañantes.");
 
         return false;
     }

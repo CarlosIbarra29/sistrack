@@ -1,6 +1,7 @@
 <?php
 	use Illuminate\Support\Facades\Route;
 	use Illuminate\Support\Facades\Http;
+	// use App\Http\Controllers\Programacion\RolloFotoController;
 
 	// P R O G R A M A C I O N
 	Route::get('/listado-programacion', [App\Http\Controllers\Programacion\ProgramacionController::class, 'listadodoprogramacion'])->name('programacion.listadoprogramacion');
@@ -53,8 +54,18 @@
 	Route::post('/update-fecha-estadias-ajax',[App\Http\Controllers\Programacion\MonitoreoController::class, 'updatefechaestadiasajax'])->name('monitoreo.updatefechaestadiasajax');
 	Route::post('/update-itinerario-ajax',[App\Http\Controllers\Programacion\MonitoreoController::class, 'updateitinerarioajax'])->name('monitoreo.updateitinerarioajax');
 	Route::post('/guardar-incidencia', [App\Http\Controllers\Programacion\MonitoreoController::class, 'guardarincidencia'])->name('monitoreo.guardarincidencia'); 
+	Route::get('/incidencia-fotografia/{id}',[App\Http\Controllers\Programacion\MonitoreoController::class, 'fotografiaIncidencia'])->middleware(['auth', 'signed'])->name('monitoreo.fotografiaincidencia');
 
-	// C O N T R O L  D E  S E R V I C I O S
+	// REPORTE DEL SERVICIO
+	Route::get('/reporte-servicio/{id}',[App\Http\Controllers\Programacion\ReporteServicioController::class, 'generar'])->middleware(['auth', 'signed'])->name('monitoreo.reporteservicio');
+
+	// ROLLO FOTOGRÁFICO
+	Route::post('/rollo-fotografico/{id_programacion}/guardar',[App\Http\Controllers\Programacion\RolloFotoController::class, 'guardar'])->middleware(['auth', 'signed'])->name('monitoreo.rollo.guardar');
+	Route::post('/rollo-fotografico/{id_programacion}/editar/{id_foto}',[App\Http\Controllers\Programacion\RolloFotoController::class, 'editar'])->middleware(['auth', 'signed'])->name('monitoreo.rollo.editar');
+	Route::post('/rollo-fotografico/{id_programacion}/eliminar/{id_foto}',[App\Http\Controllers\Programacion\RolloFotoController::class, 'eliminar'])->middleware(['auth', 'signed'])->name('monitoreo.rollo.eliminar');
+	Route::get('/rollo-fotografico/{id_programacion}/ver/{id_foto}',[App\Http\Controllers\Programacion\RolloFotoController::class, 'ver'])->middleware(['auth', 'signed'])->name('monitoreo.rollo.ver');
+	
+	// C O N T R O L  D E  S E R V I C I O 
 
 	Route::get('/control-servicios', [App\Http\Controllers\Programacion\ControlServiciosController::class, 'listcontrolservicios'])->name('controlserv.listcontrolservicios');
 	Route::get('/editar-control-servicios/{id}', [App\Http\Controllers\Programacion\ControlServiciosController::class, 'editarcontrolservicios'])->name('controlserv.editarcontrolservicios');

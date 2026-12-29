@@ -26,6 +26,7 @@ use App\Models\Programacion\ProgramacionObservacion;
 use App\Models\Programacion\Programacioncliente;
 use App\Models\Notificaciones\Notificaciones;
 use App\Models\Cliente\ClienteUsuario;
+use App\Models\Programacion\RolloFoto;
 
 use App\Models\User;
 use App\Models\Rol;
@@ -396,6 +397,8 @@ class ProgramacionClienteController extends Controller
         $estatus_programacion = EstatusProgramacion::where('id', $programacion->programacion_estatus_id)->get();
         $incidencias = MonitoreoIncidencias::where( 'programacion_id', $id_programacion)->get();
         $observaciones = ProgramacionObservacion::where('programacion_id', $id_programacion)->get();
+        $rolloFotos = RolloFoto::where('programacion_id', $id_programacion)->orderByDesc('id')->get();
+
 
         return view('programacion.cliente.info-proestatus-cliente', compact(
             'cliente',
@@ -409,7 +412,8 @@ class ProgramacionClienteController extends Controller
             'observaciones',
             'transportes',
             'estadias_info',
-            'puntualidad_info'
+            'puntualidad_info',
+            'rolloFotos'
         ));
     }
 

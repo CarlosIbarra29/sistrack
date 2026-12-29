@@ -242,9 +242,9 @@
                                 <select class="form-control app-input" id="custodio_id" name="custodio_id" required>
                                     <option value="153" @selected((int)$programacion->custodio_id === 153)>Sin custodio</option>
                                     <option value="154" @selected((int)$programacion->custodio_id === 154)>Custodio emergente</option>
-
+                                    <option value="271" @selected((int)$programacion->custodio_id === 271)>Custodia Virtual</option> 
                                     @foreach($custodio as $cli)
-                                        @if((int)$cli->id !== 153 && (int)$cli->id !== 154)
+                                        @if((int)$cli->id !== 153 && (int)$cli->id !== 154 && (int)$cli->id !== 271)
                                             <option value="{{ $cli->id }}" @selected((int)$programacion->custodio_id === (int)$cli->id)>
                                                 {{ $cli->nombre_custodio }} {{ $cli->ap_paterno }} {{ $cli->ap_materno }}
                                             </option>

@@ -28,7 +28,7 @@ class MonitoreoIncidencias extends Model
     /**
      * @var array
      */
-    protected $fillable = ['programacion_id', 'incidencia', 'created_at', 'updated_at', 'iduserCreated', 'iduserUpdated'];
+    protected $fillable = ['programacion_id', 'incidencia','foto','created_at', 'updated_at', 'iduserCreated', 'iduserUpdated'];
 
     /**
      * @return \Illuminate\Database\Eloquent\Relations\HasMany

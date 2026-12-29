@@ -1069,6 +1069,126 @@
        MODAL DE INCIDENCIAS
        ====================================================================== */
 
+    $(function () {
+
+        var modal = document.getElementById("model_add_incidencia");
+        var input = document.getElementById("foto");
+
+        if (!modal || !input) return;
+
+        var zona = document.getElementById("incidencia_foto_zona");
+        var preview = document.getElementById("incidencia_foto_preview");
+        var imagen = document.getElementById("incidencia_foto_img");
+        var nombre = document.getElementById("incidencia_foto_nombre");
+        var error = document.getElementById("incidencia_foto_error");
+        var quitar = document.getElementById("incidencia_foto_quitar");
+
+        var urlPreview = null;
+
+        function limpiarFoto() {
+
+            if (urlPreview) {
+                URL.revokeObjectURL(urlPreview);
+            }
+
+            urlPreview = null;
+            input.value = "";
+            imagen.removeAttribute("src");
+            nombre.textContent = "";
+            preview.hidden = true;
+            error.textContent = "";
+        }
+
+        function procesarFotos(archivos, arrastrada) {
+
+            if (!archivos.length) {
+
+                if (!arrastrada) {
+                    limpiarFoto();
+                }
+
+                return;
+            }
+
+            if (archivos.length !== 1) {
+                error.textContent ="Solo puedes adjuntar una fotografía.";
+                return;
+            }
+
+            var foto = archivos[0];
+            var tipos = ["image/jpeg","image/png","image/webp"];
+
+            if (tipos.indexOf(foto.type) === -1 || foto.size > 5 * 1024 * 1024) {
+
+                if (!arrastrada) {
+                    limpiarFoto();
+                }
+
+                error.textContent ="Archivo no agregado. Usa JPG, PNG o WEBP de máximo 5 MB.";
+
+                return;
+            }
+
+            if (arrastrada) {
+
+                try {
+                    input.files = archivos;
+                } catch (e) {
+
+                    error.textContent = "Selecciona la imagen usando el botón.";
+                    return;
+                }
+            }
+
+            if (urlPreview) {URL.revokeObjectURL(urlPreview);}
+
+            urlPreview = URL.createObjectURL(foto);
+            imagen.src = urlPreview;
+            nombre.textContent = foto.name;
+            preview.hidden = false;
+            error.textContent = "";
+        }
+
+        // Seleccionar fotografía desde computadora
+
+        zona.addEventListener("click", function () {input.click();});
+
+        input.addEventListener("change", function () {procesarFotos(input.files, false);});
+
+        // Arrastrar fotografía
+
+        zona.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            zona.classList.add("is-dragover");
+        });
+
+        zona.addEventListener("dragleave", function () {
+            zona.classList.remove("is-dragover");
+        });
+
+        zona.addEventListener("drop", function (e) {
+            e.preventDefault();
+            zona.classList.remove("is-dragover");
+            procesarFotos(e.dataTransfer.files, true);
+        });
+
+        // Quitar fotografía
+
+        quitar.addEventListener("click", limpiarFoto);
+
+        // Limpiar fotografía al cerrar el modal
+
+        $(modal).on("hidden.bs.modal", limpiarFoto);
+
+        // Recuperar modal si hubo error de validación
+
+        if (document.getElementById("submit_incidencia").dataset.reabrir === "1") {
+
+            $(modal).modal("show");
+        }
+
+    });
+
     $(document).on(
         "click",
         ".js-add-incidencia",

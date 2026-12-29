@@ -25,6 +25,8 @@ use App\Models\Programacion\DatosMonitoreoProgramacion;
 use App\Models\Programacion\MonitoreoIncidencias;
 use App\Models\Programacion\ProgramacionObservacion;
 use App\Models\Programacion\Estatusitinerario;
+use App\Models\Cliente\ClienteUsuario;
+use App\Models\Programacion\RolloFoto;
 
 use App\Models\User;
 use App\Models\Rol;
@@ -763,6 +765,7 @@ class MonitoreoController extends Controller
         $incidencias = MonitoreoIncidencias::where('programacion_id',$id_programacion)->get();
         $observaciones = ProgramacionObservacion::where('programacion_id',$id_programacion)->get();
 
+        $rolloFotos = RolloFoto::where('programacion_id', $id_programacion)->orderByDesc('id')->get();
 
         return view(
             'monitoreo.info-proestatus',
@@ -779,7 +782,8 @@ class MonitoreoController extends Controller
                 'observaciones',
                 'transportes',
                 'estadias_info',
-                'puntualidad_info'
+                'puntualidad_info',
+                'rolloFotos'
             )
         );
     }
@@ -932,22 +936,93 @@ class MonitoreoController extends Controller
 
     public function guardarincidencia(Request $request)
     {
+        abort_if((int) auth()->user()->role === 17, 403);
 
+        $request->validate([
+            'id' => 'required|integer|exists:programacion,id',
+            'incidencia' => 'required|string',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $rutaFoto = null;
+
+        try {
+
+            if ($request->hasFile('foto')) {
+
+                $rutaFoto = $request->file('foto')
+                    ->store('incidencias', 'local');
+
+                if (!$rutaFoto) {
+                    throw new \RuntimeException(
+                        'No fue posible almacenar la fotografía.'
+                    );
+                }
+            }
 
             $data = [
                 'programacion_id' => $request->id,
                 'incidencia' => $request->incidencia,
-                'created_at' =>date('Y-m-d H:i:s'),
-                'updated_at' =>date('Y-m-d H:i:s'),
-                'iduserCreated' =>auth()->user()->id,
-                'iduserUpdated' =>auth()->user()->id,
+                'foto' => $rutaFoto,
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+                'iduserCreated' => auth()->user()->id,
+                'iduserUpdated' => auth()->user()->id,
             ];
 
             MonitoreoIncidencias::insert($data);
 
-            session()->flash('success', 'La incidencia se creo correctamente');
-            return redirect()->route('monitoreo.listamonitoreo');
+        } catch (\Exception $e) {
 
+            if ($rutaFoto) {
+                Storage::disk('local')->delete($rutaFoto);
+            }
+
+            report($e);
+
+            return back()
+                ->withInput($request->except('foto'))
+                ->withErrors([
+                    'incidencia_guardado' =>
+                        'No fue posible guardar la incidencia.'
+                ]);
+        }
+
+        session()->flash(
+            'success',
+            'La incidencia se creó correctamente'
+        );
+
+        return redirect()->route('monitoreo.listamonitoreo');
+    }
+
+    public function fotografiaIncidencia(Request $request, $id)
+    {
+        abort_unless((string) $request->query('usuario') === (string) auth()->id(),403);
+
+        $incidencia = MonitoreoIncidencias::findOrFail($id);
+
+        // Validamos los clientes asignados al usuario
+
+        if ( $request->query('vista') === 'cliente' || (int) auth()->user()->role === 17) {
+
+            $permitido = Programacion::query()
+                ->whereKey($incidencia->programacion_id)
+                ->where('siaf_status', 1)
+                ->whereIn('cliente_id',
+                    ClienteUsuario::query()
+                        ->where('users_id', auth()->id())
+                        ->select('cliente_id')
+                )->exists();
+
+            abort_unless($permitido, 404);
+        }
+
+        $ruta = $incidencia->foto;
+
+        abort_unless( is_string($ruta) && strpos($ruta, 'incidencias/') === 0 &&Storage::disk('local')->exists($ruta),404);
+
+        return Storage::disk('local')->response($ruta,null,['Cache-Control' => 'private, no-store','X-Content-Type-Options' => 'nosniff',]);
     }
 
 

@@ -5,7 +5,7 @@
 @endsection
 
 @push('styles')
-    <link href="{{ asset('css/estilos_principal.css?v=1.2.4') }}"
+    <link href="{{ asset('css/estilos_principal.css?v=4.1.1') }}"
           rel="stylesheet" type="text/css" />
 
     <link href="{{ asset('css/control-servicios-tabs.css?v=1.0.1') }}"
@@ -342,7 +342,15 @@
                                         {{ $unid->folio }}
                                     </a>
 
-                                    @if((int) $unid->armado_servicio === 1)
+                                    @if((int) $unid->custodio_id === 271)
+
+                                        <span class="monitoreo-armed-icon custodia-virtual-icon"
+                                              title="Custodia virtual"
+                                              aria-label="Custodia virtual">
+                                            🌎🛰️
+                                        </span>
+
+                                    @elseif((int) $unid->armado_servicio === 1)
 
                                         <span class="monitoreo-armed-icon"
                                               title="Servicio armado">

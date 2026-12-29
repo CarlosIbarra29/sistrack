@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link href="{{ asset('css/estilos_principal.css?v=2.1.16') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('css/estilos_principal.css?v=4.1.6') }}" rel="stylesheet" type="text/css" />
 
     <link rel="stylesheet"
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -14,7 +14,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
             crossorigin=""></script>
-    <script src="{{ asset('js/monitoreo/InfoProEstatus.js?v=1.0.3') }}"></script>
+    <script src="{{ asset('js/monitoreo/InfoProEstatus.js?v=1.0.6') }}"></script>
 @endpush
 
 @section('title')
@@ -98,12 +98,25 @@
             </p>
         </div>
 
-        <a href="{{ route('procliadm.nprogramacioncliente') }}"
-           class="monitoreo-btn monitoreo-btn--secondary">
-            <i class="flaticon2-back"></i>
-            Regresar
+        <div class="monitoreo-report-actions">
 
-        </a>
+            <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('monitoreo.reporteservicio',['id' => $programacion->id,'usuario' => auth()->id(),'vista' => 'cliente']) }}"
+                class="monitoreo-btn monitoreo-btn--primary">
+
+                <i class="la la-file-pdf-o"></i>
+                Generar reporte
+
+            </a>
+
+            <a href="{{ route('procliadm.nprogramacioncliente') }}"
+               class="monitoreo-btn monitoreo-btn--secondary">
+
+                <i class="flaticon2-back"></i>
+                Regresar
+
+            </a>
+
+        </div>
 
     </header>
 
@@ -904,9 +917,19 @@
                             INCIDENCIA
                         </span>
 
-                        <strong>
-                            {{ $unid->incidencia }}
-                        </strong>
+                        <div class="incidencia-timeline-detail">
+
+                            <strong>
+                                {{ $unid->incidencia }}
+                            </strong>
+
+                            @include('monitoreo.partials.fotografia-incidencia', [
+                                'incidencia' => $unid,
+                                'vistaFoto' => 'cliente',
+                                'enTabla' => false
+                            ])
+
+                        </div>
 
                         <small>
                             Registrado por:
@@ -1058,6 +1081,7 @@
                         <tr>
                             <th>No.</th>
                             <th>Incidencia</th>
+                            <th>Fotografía</th>
                             <th>Fecha y hora</th>
                             <th>Responsable</th>
                         </tr>
@@ -1071,6 +1095,16 @@
 
                                 <td>
                                     {{ $unid->incidencia }}
+                                </td>
+
+                                <td class="incidencia-foto-celda">
+
+                                    @include('monitoreo.partials.fotografia-incidencia', [
+                                        'incidencia' => $unid,
+                                        'vistaFoto' => 'cliente',
+                                        'enTabla' => true
+                                    ])
+
                                 </td>
 
                                 <td>
@@ -1093,10 +1127,15 @@
 
     </div>
 
+    {{-- ROLLO FOTOGRÁFICO --}}
+    @include('monitoreo.partials.rollo-fotografico', ['vistaRollo' => 'cliente'])
+
 </div>
 
 <input type="hidden"
        id="datatable_i18n"
        value="{{ asset('/js/datatables/i18n/es-mx.json') }}">
+
+@include('monitoreo.partials.visor-fotografia-incidencia')
 
 @endsection

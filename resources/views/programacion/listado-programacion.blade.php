@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link href="{{ asset('css/estilos_principal.css?v=3.1.6') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('css/estilos_principal.css?v=4.1.1') }}" rel="stylesheet" type="text/css" />
 @endpush
 
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="{{ asset('js/programacion/CatalogoProgramacion.js?v=3.1.1') }}"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <script src="{{ asset('js/programacion/AgregarProgramacionUnique.js?v=4.1.9') }}"></script>
+    <script src="{{ asset('js/programacion/AgregarProgramacionUnique.js?v=5.1.1') }}"></script>
 @endpush
 
 @section('title')
@@ -373,10 +373,14 @@
                                                 Custodio emergente
                                             </option>
 
+                                            <option value="271">
+                                                Custodia virtual
+                                            </option>
+
                                             @foreach($custodio as $cli)
 
                                                 {{-- Seguridad por si algún día el 153 cambia de estatus --}}
-                                                @if((int) $cli->id !== 153)
+                                                @if(!in_array((int) $cli->id, [153, 154, 271], true))
 
                                                     <option value="{{ $cli->id }}">
                                                         {{ $cli->nombre_custodio }}
@@ -698,11 +702,21 @@
 
                                         {{ $unid->folio }}
 
-                                        @if((int) $unid->armado_servicio === 1)
+                                        @if((int) $unid->custodio_id === 271)
+
+                                            <span class="programacion-armed-icon custodia-virtual-icon"
+                                                  title="Custodia virtual"
+                                                  aria-label="Custodia virtual">
+                                                🌎🛰️
+                                            </span>
+
+                                        @elseif((int) $unid->armado_servicio === 1)
+
                                             <span class="programacion-armed-icon"
                                                   title="Servicio armado">
                                                 🔫
                                             </span>
+
                                         @endif
 
                                     </td>

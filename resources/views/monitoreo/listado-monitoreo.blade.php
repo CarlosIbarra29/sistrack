@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link href="{{ asset('css/estilos_principal.css?v=3.1.7') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('css/estilos_principal.css?v=4.1.2') }}" rel="stylesheet" type="text/css" />
 @endpush
 
 @push('scripts')
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <script src="{{ asset('js/monitoreo/ValidacionFechasOperativas.js?v=1.0.0') }}"></script>
-    <script src="{{ asset('js/monitoreo/CatalogoMonitoreo.js?v=4.1.3') }}"></script>
+    <script src="{{ asset('js/monitoreo/CatalogoMonitoreo.js?v=4.1.5') }}"></script>
 @endpush
 
 @section('title')
@@ -238,11 +238,21 @@
                                         {{ $unid->folio }}
                                     </a>
 
-                                    @if((int) $unid->armado_servicio === 1)
+                                    @if((int) $unid->custodio_id === 271)
+
+                                        <span class="monitoreo-armed-icon custodia-virtual-icon"
+                                              title="Custodia virtual"
+                                              aria-label="Custodia virtual">
+                                            🌎🛰️ 
+                                        </span>
+
+                                    @elseif((int) $unid->armado_servicio === 1)
+
                                         <span class="monitoreo-armed-icon"
                                               title="Servicio armado">
                                             🔫
                                         </span>
+
                                     @endif
 
                                 </div>
@@ -691,7 +701,7 @@
 
             <div class="modal-body monitoreo-modal-body">
 
-                <form action="{{ route('monitoreo.guardarincidencia') }}" method="post"id="submit_incidencia">
+                <form action="{{ route('monitoreo.guardarincidencia') }}" method="post" id="submit_incidencia" enctype="multipart/form-data" data-reabrir="{{ ($errors->has('incidencia') || $errors->has('foto') || $errors->has('id') || $errors->has('incidencia_guardado')) ? '1' : '0' }}">
 
                     @csrf
                     <div class="monitoreo-modal-info">
@@ -709,14 +719,76 @@
                             Descripción de la incidencia *
                         </label>
 
-                        <textarea class="form-control monitoreo-modal-textarea" name="incidencia" id="incidencia" rows="5"
-                                  placeholder="Describe brevemente la incidencia detectada..."></textarea>
+                        <textarea class="form-control monitoreo-modal-textarea" name="incidencia" id="incidencia" rows="5" placeholder="Describe brevemente la incidencia detectada...">{{ old('incidencia') }}</textarea>
+
+                        @error('incidencia')
+                            <small class="incidencia-foto-error">
+                                {{ $message }}
+                            </small>
+                        @enderror
+
+                        @error('incidencia_guardado')
+                            <small class="incidencia-foto-error">
+                                {{ $message }}
+                            </small>
+                        @enderror
 
                         <div class="monitoreo-modal-field-help">
                             Procura incluir información útil para el seguimiento operativo.
                         </div>
 
-                        <input type="hidden" name="id" id="id_programacion">
+                        <input type="hidden" name="id" id="id_programacion" value="{{ old('id') }}">
+
+                        @error('id')
+                            <small class="incidencia-foto-error">
+                                {{ $message }}
+                            </small>
+                        @enderror
+                    </div>
+
+                    {{-- FOTOGRAFÍA DE LA INCIDENCIA --}}
+                    <div class="incidencia-foto-field">
+
+                        <div class="incidencia-foto-header">
+
+                            <label class="monitoreo-label">Fotografía de la incidencia</label>
+                            <small>Opcional</small>
+
+                        </div>
+
+                        <input type="file" name="foto" id="foto" accept="image/jpeg,image/png,image/webp" hidden>
+                        
+                        <button type="button" id="incidencia_foto_zona" class="incidencia-foto-zona">
+
+                            <i class="la la-cloud-upload"></i>
+                            <strong>Selecciona o arrastra una fotografía</strong>
+                            <small>JPG, PNG o WEBP · Máximo 5 MB</small>
+
+                        </button>
+
+                        <div id="incidencia_foto_preview" class="incidencia-foto-preview" hidden>
+
+                            <img id="incidencia_foto_img" alt="Fotografía seleccionada">
+
+                            <div class="incidencia-foto-info">
+
+                                <strong id="incidencia_foto_nombre"></strong>
+                                <small>Fotografía adjunta</small>
+
+                            </div>
+
+                            <button type="button" id="incidencia_foto_quitar" class="incidencia-foto-quitar" title="Quitar fotografía" aria-label="Quitar fotografía">
+
+                                <i class="la la-trash"></i>
+
+                            </button>
+
+                        </div>
+
+                        <small id="incidencia_foto_error" class="incidencia-foto-error" role="alert">
+                            @error('foto') {{ $message }} @enderror
+                        </small>
+
                     </div>
 
                 </form>

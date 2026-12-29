@@ -15,6 +15,7 @@
         function () {
             initMapaServicio();
             initFullscreen();
+            initVisorIncidencias();
         }
     );
 
@@ -442,6 +443,53 @@
                 );
             }
         );
+    }
+
+    function initVisorIncidencias() {
+
+        var visor = document.getElementById("visorFotografiaIncidencia");
+        var imagen = document.getElementById("visorFotografiaImagen");
+
+
+        if (
+            !visor ||
+            !imagen ||
+            typeof visor.showModal !== "function"
+        ) return;
+
+        document.addEventListener("click", function (e) {
+
+            var enlace = e.target.closest(".js-incidencia-foto, .js-rollo-foto");
+
+            if (
+                !enlace ||
+                e.ctrlKey ||
+                e.metaKey ||
+                e.shiftKey ||
+                e.altKey
+            ) return;
+
+            e.preventDefault();
+
+            imagen.src = enlace.href;
+
+            if (!visor.open) {
+                visor.showModal();
+            }
+        });
+
+        visor.addEventListener("click", function (e) {
+
+            if (e.target === visor) {
+                visor.close();
+            }
+        });
+
+        visor.addEventListener("close", function () {
+
+            imagen.removeAttribute("src");
+
+        });
     }
 
     /* ======================================================================

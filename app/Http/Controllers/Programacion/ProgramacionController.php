@@ -322,6 +322,15 @@ class ProgramacionController extends Controller
     public function guardarprogramacionnew(Request $request)
     {
 
+        if ((int) $request->custodio_id === 271 && (int) $request->input('copiar_servicio', 0) !== 1) {
+
+            $request->merge([
+                'armado_servicio' => 2,
+                'op_custodios' => 1,
+                'id_documento' => [],
+            ]);
+        }
+
         $request->validate([
             'cliente_id' => 'required',
             'nuevo_cliente_razon_social' => 'required_if:cliente_id,0|max:255',
@@ -516,7 +525,16 @@ class ProgramacionController extends Controller
     }
 
     public function modificarprogramacion(Request $request)
-    {
+    {   
+
+        if ((int) $request->custodio_id === 271) {
+
+            $request->merge([
+                'armado_servicio' => 2,
+                'op_custodios' => 1,
+                'id_documento' => [],
+            ]);
+        }
 
         $request->validate([
             'cliente_id' => 'required',
